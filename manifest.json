@@ -1,0 +1,15 @@
+{
+  "manifest_version": 2,
+  "name": "DeepSeek Harness for Zotero",
+  "version": "0.1.6",
+  "description": "在 Zotero 阅读器侧栏里直接问 DeepSeek Harness；选中文字/公式右键提问；截图提问；让 DSH 用 markdown 写条目笔记（$$ 公式不乱码）。",
+  "homepage_url": "https://github.com/deepseek-ai/deepseek-harness",
+  "author": "DeepSeek Harness",
+  "applications": {
+    "zotero": {
+      "id": "dsh-zotero-reader@dsh.local",
+      "strict_min_version": "6.999",
+      "strict_max_version": "99.*"
+    }
+  }
+}
