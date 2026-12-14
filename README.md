@@ -3,7 +3,7 @@
 把 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）塞进 Zotero 的 PDF 阅读器：读论文时在右侧栏直接问 DSH，选中文字/公式右键就问，框选截图也能问，还能让 DSH 直接写条目笔记——笔记里的公式用 `$$…$$` 原样保留，由 KaTeX 渲染成真公式。
 
 - Zotero 插件 id：`dsh-zotero-reader@dsh.local`
-- 版本：**0.1.6**（Zotero 7 / `strict_min_version` 6.999）
+- 版本：**0.1.7**（Zotero 7–10，声明 `strict_min_version` 6.999 / `strict_max_version` 10.*）
 - 配套仓库：[zotero-rich-annotations](https://github.com/YaleShaw-XY/zotero-rich-annotations)（富文本批注卡片）
 
 > 本仓库只是 **Zotero 侧**的插件。真正回答问题的是 DSH 侧的 bundle（注册 `zotero_*` 工具、起本地 sidecar、把 DSH 网页地址写给 Zotero），那部分代码不在这里；没有它，侧栏会显示“未连接到 DeepSeek Harness”。
@@ -22,7 +22,7 @@
 
 ### 0. 前置条件
 
-- Zotero 7（开发环境为 Zotero 10.0.10，插件按 `6.999–99.*` 声明兼容）
+- Zotero 7 及以上（开发环境为 Zotero 10.0.10，按 `6.999`–`10.*` 声明兼容）
 - DeepSeek Harness 桌面版，且 **DSH 侧的 `dsh-plugin` bundle 已安装并启用**（负责 sidecar、`host.json` 与 `zotero_*` 工具）
 - Zotero 的本地 HTTP 服务：`设置 → 高级 → 其他 → 允许此电脑上的其他应用与 Zotero 通讯`（端口默认 23119）
 
@@ -124,6 +124,7 @@ install.ps1              构建 + 安装
 
 ## 变更
 
+- **0.1.7**：`manifest.json` 补上 `update_url`。Zotero 10 的 `Extension.sys.mjs` 对 profile 里的 xpi 会强制校验这个字段，缺了直接判 `Extension is invalid`，连导入都进不去（旧版 0.1.6 就是因此装不上）。同时补齐 GitHub Releases + `update.json` 自动更新链路；代码行为与 0.1.6 一致。
 - **0.1.6**：提示词瘦身默认值调到 `promptMeta=once`、`promptPageText=auto`；笔记写入支持图片（`![说明](路径)` → 内联 base64）；修 `Zotero.File.getBinaryContentsAsync` 返回二进制字符串导致图片 0 字节的问题。
 - **0.1.5**：提示词瘦身。每条提问不再重复整份文献信息与本页文字，之后每条只留一行地标 `[Zotero] 《标题》 (年份) · p.81/194（印刷 57） · 条目 KEY`。新增 `promptMeta` / `promptPageText` / `promptContextChars` 三个设置；同一段选区的消息体量 2200 字 → 首条约 540 字。
 - **0.1.4**：新增「回答 → 富文本批注」：侧栏 `＋` 按钮、工具 `zotero_insert_annotation`、sidecar 端点 `/last-answer`（读 DSH 会话日志最后一轮回答）。
@@ -136,3 +137,22 @@ install.ps1              构建 + 安装
 - 只支持 Zotero 7 的阅读器（PDF/EPUB）；不能在阅读器里直接选公式对象（公式多为矢量轮廓，用截图提问更可靠）。
 - 侧栏嵌入的是 DSH 网页界面，DSH 升级若改动登录方式/客户端 API，需要同步更新 DSH 侧 bundle。
 - 本机若装了 IDM 等接管 `http://` 的软件，测试时别让它们抢焦点。
+
+## 官方来源与许可
+
+**唯一官方来源**是本仓库：
+
+- 源码：<https://github.com/YaleShaw-XY/zotero-dsh-reader>
+- 下载：<https://github.com/YaleShaw-XY/zotero-dsh-reader/releases/latest>，文件名为 `dsh-zotero-reader-<版本>.xpi`
+- 自动更新走 `update.json`（`manifest.json` 里的 `update_url` 指向本仓库 main 分支）
+
+v0.1.7 校核值（下载后可比对）：
+
+| 文件 | 大小 | SHA-256 |
+| --- | --- | --- |
+| `dsh-zotero-reader-0.1.7.xpi` | 44821 字节 | `bce73d8e6ba085319c07dce722adaaebfe03b7ab44818a79cdea45abd771c736` |
+
+许可：[MIT](LICENSE)。fork、修改、再分发都允许，但请务必：
+
+1. 改掉 `manifest.json` 里的插件 id `dsh-zotero-reader@dsh.local` 和 `update_url`——两份同 id 的包会在用户机器上互相顶掉；
+2. 不要用改过的包冒充本仓库的发布。
